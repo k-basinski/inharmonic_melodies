@@ -1,0 +1,66 @@
+---
+title: "post_hoc"
+format: html
+editor: visual
+---
+
+```{r}
+library(lmerTest)
+library(emmeans)
+```
+
+# models | 1-30 Hz
+
+## A
+
+```{r}
+em_A <- emmeans(m1_A, ~ cond * group)
+pairs(em_A)
+summary(em_A)
+```
+
+## O
+### surprisal
+
+```{r}
+em_O_S <- emmeans(m1_OS, ~ cond * group)
+pairs(em_O_S)
+summary(em_O_S)
+```
+
+### entropy
+```{r}
+em_O_H <- emmeans(m1_OH, ~ cond * group)
+pairs(em_O_H)
+summary(em_O_H)
+```
+
+## P
+### surprisal
+```{r}
+em_P_S <- emmeans(m1_PS, ~ cond * group)
+pairs(em_P_S)
+summary(em_P_S)
+```
+
+### entropy
+```{r}
+em_P_H <- emmeans(m1_PH, ~ cond * group)
+pairs(em_P_H)
+summary(em_P_H)
+```
+
+## PO
+### surprisal
+```{r}
+em_PO_S <- emmeans(m1_POS, ~ cond * group)
+pairs(em_PO_S)
+summary(em_PO_S)
+```
+
+### entropy
+```{r}
+em_PO_H <- emmeans(m1_POH, ~ cond * group)
+pairs(em_PO_H)
+summary(em_PO_H)
+```

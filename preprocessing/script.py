@@ -9,7 +9,7 @@ matplotlib.use('Qt5Agg')
 # %%
 # DATA
 ch_exclude = [f'EXG{i}' for i in range(3,9)]
-raw = mne.io.read_raw_bdf('/Users/zosiamikolajczak/ANL/ANL_inharmonic_melodies/data/eeg_data/pilot_56.bdf',
+raw = mne.io.read_raw_bdf('/Users/zosiamikolajczak/ANL/ANL_inharmonic_melodies/data/eeg_data/pilot_10.bdf',
                           eog = (['EXG1', 'EXG2']),
                           exclude=ch_exclude,
                           stim_channel= 'Status',
@@ -18,7 +18,7 @@ raw = mne.io.read_raw_bdf('/Users/zosiamikolajczak/ANL/ANL_inharmonic_melodies/d
 
 # %%
 # BLOCKS FOR EPOCHS
-blocks = pd.read_csv('/Users/zosiamikolajczak/ANL/ANL_inharmonic_melodies/data/psychopy_logs/p56_log.csv')
+blocks = pd.read_csv('/Users/zosiamikolajczak/ANL/ANL_inharmonic_melodies/data/psychopy_logs/p10_log.csv')
 
 # %%
 # MONTAGE
@@ -88,7 +88,7 @@ ica.plot_components(inst=epochs)
 # %%
 epochs.load_data()
 ica.apply(epochs,
-          exclude=[0])
+          exclude=[0,1])
 
 # %%
 # automatyczne wyrzucanie oczek
@@ -121,7 +121,7 @@ ica.plot_sources(eog_evoked)
 
 # %%
 # SAVING
-epochs.save(fname = '/Users/zosiamikolajczak/ANL/ANL_inharmonic_melodies/data/epochs_data/pilot_56_epo.fif',
+epochs.save(fname = '/Users/zosiamikolajczak/ANL/ANL_inharmonic_melodies/data/epochs_data/pilot_10_epo.fif',
             fmt='double',
             overwrite = True,
             )

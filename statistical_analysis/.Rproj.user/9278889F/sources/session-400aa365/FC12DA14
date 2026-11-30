@@ -1,0 +1,32 @@
+{
+    "id": "FC12DA14",
+    "path": "~/ANL/ANL_inharmonic_melodies/git_repo/inharmonic_melodies/statistical_analysis/frequency_bands_models.qmd",
+    "project_path": "frequency_bands_models.qmd",
+    "type": "quarto_markdown",
+    "hash": "1799836711",
+    "contents": "",
+    "dirty": false,
+    "created": 1795869098482.0,
+    "source_on_save": false,
+    "relative_order": 2,
+    "properties": {
+        "rmdVisualMode": "false",
+        "rmdVisualWrapConfigured": "true",
+        "source_window_id": "",
+        "Source": "Source",
+        "docOutlineVisible": "1",
+        "rmdVisualCollapsedChunks": "",
+        "rmdVisualModeLocation": "2:0",
+        "cursorPosition": "866,11",
+        "scrollLine": "832",
+        "docOutlineSize": "165"
+    },
+    "folds": "165|6|177|0|\n204|6|216|0|\n219|6|240|0|\n242|6|254|0|\n258|6|279|0|\n296|6|317|0|\n319|6|331|0|\n359|6|370|0|\n374|6|396|0|\n398|6|410|0|\n413|6|435|0|\n437|6|449|0|\n453|6|474|0|\n476|6|488|0|\n491|6|512|0|\n514|6|526|0|\n628|6|639|0|\n666|6|677|0|\n703|6|714|0|\n718|6|739|0|\n741|6|752|0|\n778|6|789|0|\n",
+    "lastKnownWriteTime": 1795986104,
+    "encoding": "UTF-8",
+    "collab_server": "",
+    "source_window": "",
+    "last_content_update": 1795986104887,
+    "read_only": false,
+    "read_only_alternatives": []
+}
