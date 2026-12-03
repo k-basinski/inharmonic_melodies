@@ -9,7 +9,7 @@ matplotlib.use('Qt5Agg')
 # %%
 # DATA
 ch_exclude = [f'EXG{i}' for i in range(3,9)]
-raw = mne.io.read_raw_bdf('/Users/zosiamikolajczak/ANL/ANL_inharmonic_melodies/data/eeg_data/pilot_10.bdf',
+raw = mne.io.read_raw_bdf('/Users/zosiamikolajczak/ANL/ANL_inharmonic_melodies/data/eeg_data/pilot_06.bdf',
                           eog = (['EXG1', 'EXG2']),
                           exclude=ch_exclude,
                           stim_channel= 'Status',
@@ -18,7 +18,7 @@ raw = mne.io.read_raw_bdf('/Users/zosiamikolajczak/ANL/ANL_inharmonic_melodies/d
 
 # %%
 # BLOCKS FOR EPOCHS
-blocks = pd.read_csv('/Users/zosiamikolajczak/ANL/ANL_inharmonic_melodies/data/psychopy_logs/p10_log.csv')
+blocks = pd.read_csv('/Users/zosiamikolajczak/ANL/ANL_inharmonic_melodies/data/psychopy_logs/p6_log.csv')
 
 # %%
 # MONTAGE
