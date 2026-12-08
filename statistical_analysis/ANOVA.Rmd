@@ -1,0 +1,181 @@
+---
+title: "ANOVA"
+output:
+  pdf_document: default
+  html_document: default
+date: "2026-12-04"
+---
+```{r setup, include = FALSE}
+library(tidyverse)
+library(lmerTest)
+library(emmeans)
+library(hrbrthemes)
+library(viridis)
+```
+
+```{r data, include=FALSE}
+data <- read_csv("/Users/zosiamikolajczak/ANL/ANL_inharmonic_melodies/results/results.csv")
+data_r <- 
+  data %>% 
+  select(-`...1`) %>% 
+  pivot_wider(names_from = c(model, cond), values_from = r) %>%
+  mutate(P_S_harm = AP_S_harm - A_harm,
+         P_S_inharm = AP_S_inharm - A_inharm,
+         O_S_harm= AO_S_harm - A_harm,
+         O_S_inharm = AO_S_inharm - A_inharm,
+      
+         P_H_harm = AP_H_harm - A_harm,
+         P_H_inharm = AP_H_inharm - A_inharm,
+         O_H_harm= AO_H_harm - A_harm,
+         O_H_inharm= AO_H_inharm - A_inharm,
+         
+         PO_S_harm = APO_S_harm - A_harm,
+         PO_S_inharm = APO_S_inharm - A_inharm,
+         PO_H_harm = APO_H_harm - A_harm,
+         PO_H_inharm = APO_H_inharm - A_inharm,
+         A_harm = A_harm,
+         A_inharm = A_inharm) %>%
+  
+  select(pid, filter, group, starts_with("P_"), starts_with("O_"), starts_with("PO_"), A_harm, A_inharm) %>%
+   pivot_longer(
+    cols = starts_with(c("P_", "O_", "A_", "PO_")),
+    names_to = c("model", "cond"),
+    names_pattern = "(P_S|P_H|O_S|O_H|A|PO_S|PO_H)_(harm|inharm)",
+    values_to = "delta_r"
+  )
+```
+
+# ANOVA
+## A - acoustic
+```{r}
+data_A <- data_r %>% filter(filter != "filter_1-8" & filter != "filter_1-30")%>% filter(model == "A")
+
+model_A <- lmer(delta_r ~ cond * group * filter + (1|pid), data_A, REML=FALSE)
+anova(model_A)
+em_A <- emmeans(model_A, ~ cond * filter)
+post_hoc_A<-pairs(em_A) %>% as_tibble()
+```
+
+## O - onset
+### surprisal
+```{r}
+data_O_S <- data_r %>% filter(filter != "filter_1-8" & filter != "filter_1-30")%>% filter(model == "O_S") %>% mutate(filter = factor(filter, levels = c("filter_1-4", "filter_4-8", "filter_8-12", "filter_12-30")))
+
+model_O_S <- lmer(delta_r ~ cond * group * filter + (1|pid), data_O_S, REML=FALSE)
+anova(model_O_S)
+```
+
+```{r}
+em_O_S <- emmeans(model_O_S, ~ cond * group | filter)
+pairs(em_O_S, adjust = "bonferroni")
+```
+
+### entropy
+```{r}
+data_O_H <- data_r %>% filter(filter != "filter_1-8" & filter != "filter_1-30")%>% filter(model == "O_H") %>% mutate(filter = factor(filter, levels = c("filter_1-4", "filter_4-8", "filter_8-12", "filter_12-30")))
+
+model_O_H <- lmer(delta_r ~ cond * group * filter + (1|pid), data_O_H, REML=FALSE)
+anova(model_O_H)
+```
+
+```{r}
+em_O_H <- emmeans(model_O_H, ~ cond * group | filter)
+pairs(em_O_H, adjust = "bonferroni")
+```
+
+## P - pitch
+### surprisal
+```{r}
+data_P_S <- data_r %>% filter(filter != "filter_1-8" & filter != "filter_1-30")%>% filter(model == "P_S") %>% mutate(filter = factor(filter, levels = c("filter_1-4", "filter_4-8", "filter_8-12", "filter_12-30")))
+
+model_P_S <- lmer(delta_r ~ cond * group * filter + (1|pid), data_P_S, REML=FALSE)
+anova(model_P_S)
+```
+
+```{r}
+em_P_S <- emmeans(model_P_S, ~ cond * group | filter)
+pairs(em_P_S, adjust = "bonferroni")
+```
+
+### entropy
+```{r}
+data_P_H <- data_r %>% filter(filter != "filter_1-8" & filter != "filter_1-30")%>% filter(model == "P_H") %>% mutate(filter = factor(filter, levels = c("filter_1-4", "filter_4-8", "filter_8-12", "filter_12-30")))
+
+model_P_H <- lmer(delta_r ~ cond * group * filter + (1|pid), data_P_H, REML=FALSE)
+anova(model_P_H)
+```
+
+```{r}
+em_P_H <- emmeans(model_P_H, ~ cond * group | filter)
+pairs(em_P_H, adjust = "bonferroni")
+```
+
+# plots
+## OS
+```{r}
+ggplot(data = data_O_S, aes(x = group, y = delta_r, colour = cond)) +
+  geom_boxplot() +
+  facet_grid(vars(filter)) +
+    stat_summary(
+    fun = mean,
+    geom = "point",
+    shape = 19,
+    size = 3,
+    position = position_dodge(width = 0.75)
+  ) +
+  scale_colour_viridis(discrete = TRUE, option = "turbo") +
+  labs(title = "onset surprisal") +
+  theme_minimal()
+```
+
+## OH
+```{r}
+ggplot(data = data_O_H, aes(x = group, y = delta_r, colour = cond)) +
+  geom_boxplot() +
+  facet_grid(vars(filter)) +
+    stat_summary(
+    fun = mean,
+    geom = "point",
+    shape = 19,
+    size = 3,
+    position = position_dodge(width = 0.75)
+  ) +
+  scale_colour_viridis(discrete = TRUE, option = "turbo") +
+  labs(title = "onset entropy") +
+  theme_minimal() 
+```
+
+## PS
+```{r}
+ggplot(data = data_P_S, aes(x = group, y = delta_r, colour = cond)) +
+  geom_boxplot() +
+  facet_grid(vars(filter)) +
+    stat_summary(
+    fun = mean,
+    geom = "point",
+    shape = 19,
+    size = 3,
+    position = position_dodge(width = 0.75)
+  ) +
+  scale_colour_viridis(discrete = TRUE, option = "turbo") +
+  labs(title = "pitch surprisal") +
+  theme_minimal()
+```
+
+## PH 
+```{r}
+ggplot(data = data_P_H, aes(x = group, y = delta_r, colour = cond)) +
+  geom_boxplot() +
+  facet_grid(vars(filter)) +
+    stat_summary(
+    fun = mean,
+    geom = "point",
+    shape = 19,
+    size = 3,
+    position = position_dodge(width = 0.75)
+  ) +
+  scale_colour_viridis(discrete = TRUE, option = "turbo") +
+  labs(title = "pitch entropy") +
+  theme_minimal()
+```
+

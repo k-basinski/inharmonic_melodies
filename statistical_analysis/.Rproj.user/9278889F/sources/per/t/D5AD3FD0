@@ -1,0 +1,31 @@
+{
+    "id": "D5AD3FD0",
+    "path": "~/ANL/ANL_inharmonic_melodies/git_repo/inharmonic_melodies/statistical_analysis/mixed_effects_models.qmd",
+    "project_path": "mixed_effects_models.qmd",
+    "type": "quarto_markdown",
+    "hash": "3350586709",
+    "contents": "",
+    "dirty": false,
+    "created": 1796380943972.0,
+    "source_on_save": false,
+    "relative_order": 8,
+    "properties": {
+        "rmdVisualMode": "false",
+        "rmdVisualWrapConfigured": "true",
+        "source_window_id": "",
+        "Source": "Source",
+        "docOutlineVisible": "1",
+        "cursorPosition": "362,0",
+        "scrollLine": "0",
+        "rmdVisualModeLocation": "393:0",
+        "rmdVisualCollapsedChunks": ""
+    },
+    "folds": "27|6|56|0|\n60|6|89|0|\n95|6|116|0|\n118|6|129|0|\n134|6|155|0|\n157|6|168|0|\n171|6|192|0|\n194|6|205|0|\n",
+    "lastKnownWriteTime": 1796771457,
+    "encoding": "UTF-8",
+    "collab_server": "",
+    "source_window": "",
+    "last_content_update": 1796771457655,
+    "read_only": false,
+    "read_only_alternatives": []
+}
