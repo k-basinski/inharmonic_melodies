@@ -1,0 +1,1556 @@
+---
+title: "stats"
+format: html
+editor: visual
+---
+
+```{r}
+library(tidyverse)
+library(psych)
+library(readr)
+library(lme4)
+library(lmerTest)
+library(emmeans)
+library(ggplot2)
+library(ggstatsplot)
+library(quarto)
+```
+
+# data
+
+```{r}
+data <- read_csv("/Users/zosiamikolajczak/ANL/ANL_inharmonic_melodies/results/results_1_8.csv")
+```
+
+```{r}
+rm(list=ls())
+```
+
+# Δr
+
+```{r}
+data_r <- 
+  data %>% 
+  select(-`...1`) %>% 
+  pivot_wider(names_from = c(model, cond), values_from = r) %>%
+  mutate(P_S_harm = AP_S_harm - A_harm,
+         P_S_inharm = AP_S_inharm - A_inharm,
+         O_S_harm= AO_S_harm - A_harm,
+         O_S_inharm = AO_S_inharm - A_inharm,
+      
+         P_H_harm = AP_H_harm - A_harm,
+         P_H_inharm = AP_H_inharm - A_inharm,
+         O_H_harm= AO_H_harm - A_harm,
+         O_H_inharm= AO_H_inharm - A_inharm,
+         
+         PO_S_harm = APO_S_harm - A_harm,
+         PO_S_inharm = APO_S_inharm - A_inharm,
+         PO_H_harm = APO_H_harm - A_harm,
+         PO_H_inharm = APO_H_inharm - A_inharm,
+         A_harm = A_harm,
+         A_inharm = A_inharm) %>%
+  
+  select(pid, filter, group, starts_with("P_"), starts_with("O_"), starts_with("PO_"), A_harm, A_inharm) %>%
+   pivot_longer(
+    cols = starts_with(c("P_", "O_", "A_", "PO_")),
+    names_to = c("model", "cond"),
+    names_pattern = "(P_S|P_H|O_S|O_H|A|PO_S|PO_H)_(harm|inharm)",
+    values_to = "delta_r"
+  )
+```
+
+# models | alpha vs beta
+## A - acoustic 
+```{r}
+data_a_b_A <- data_r %>% filter(model == "A", (group == "non-musician" & filter == "filter_8-12") | (group == "musician" & filter == "filter_12-30"))
+
+formula_A_0 <- c("delta_r ~ (1|pid)")
+formula_A_01 <- c("delta_r ~ cond + (1|pid)")
+formula_A_02 <- c("delta_r ~ cond + group + (1|pid)")
+formula_A <- c("delta_r ~ cond * group + (1|pid)")
+
+m0_A <- lmer(formula_A_0, data_a_b_A, REML = FALSE)
+summary(m0_A)
+m01_A <- lmer(formula_A_01, data_a_b_A, REML = FALSE)
+summary(m01_A)
+m02_A <- lmer(formula_A_02, data_a_b_A, REML = FALSE)
+summary(m02_A)
+m1_A <- lmer(formula_A, data_a_b_A, REML = FALSE)
+summary(m1_A)
+
+# porownanie modeli
+anova(m0_A, m01_A)
+anova(m01_A, m02_A)
+anova(m02_A, m1_A)
+```
+
+```{r}
+grouped_ggwithinstats(
+  data            = data_a_b_A,
+  x               = cond,
+  y               = delta_r,
+  grouping.var    = group, 
+  subject.id = pid,
+  point.path = TRUE,
+  xlab = "condition",
+  ylab = "Δr",
+  results.subtitle = FALSE,
+  digits = "signif")
+```
+
+## O - onset
+### surprisal
+```{r}
+data_a_b_O_S <- data_r %>% filter(model == "O_S", (group == "non-musician" & filter == "filter_8-12") | (group == "musician" & filter == "filter_12-30"))
+
+formula_OS_0 <- c("delta_r ~ (1|pid)")
+formula_OS_01 <- c("delta_r ~ cond + (1|pid)")
+formula_OS_02 <- c("delta_r ~ cond + group + (1|pid)")
+formula_OS <- c("delta_r ~ cond * group + (1|pid)")
+
+m0_OS <- lmer(formula_OS_0, data_a_b_O_S, REML = FALSE)
+summary(m0_OS)
+m01_OS <- lmer(formula_OS_01, data_a_b_O_S, REML = FALSE)
+summary(m01_OS)
+m02_OS <- lmer(formula_OS_02, data_a_b_O_S, REML = FALSE)
+summary(m02_OS)
+m1_OS <- lmer(formula_OS, data_a_b_O_S, REML = FALSE)
+summary(m1_OS)
+
+# porownanie modeli
+anova(m0_OS, m01_OS)
+anova(m01_OS, m02_OS)
+anova(m02_OS, m1_OS)
+```
+
+```{r}
+grouped_ggwithinstats(
+  data            = data_a_b_O_S,
+  x               = cond,
+  y               = delta_r,
+  grouping.var    = group, 
+  subject.id = pid,
+  point.path = TRUE,
+  xlab = "condition",
+  ylab = "Δr",
+  results.subtitle = FALSE,
+  digits = "signif")
+```
+
+### entropy
+```{r}
+data_a_b_O_H <- data_r %>% filter(model == "O_H", (group == "non-musician" & filter == "filter_8-12") | (group == "musician" & filter == "filter_12-30"))
+
+formula_OH_0 <- c("delta_r ~ (1|pid)")
+formula_OH_01 <- c("delta_r ~ cond + (1|pid)")
+formula_OH_02 <- c("delta_r ~ cond + group + (1|pid)")
+formula_OH <- c("delta_r ~ cond * group + (1|pid)")
+
+m0_OH <- lmer(formula_OH_0, data_a_b_O_H, REML = FALSE)
+summary(m0_OH)
+m01_OH <- lmer(formula_OH_01, data_a_b_O_H, REML = FALSE)
+summary(m01_OH)
+m02_OH <- lmer(formula_OH_02, data_a_b_O_H, REML = FALSE)
+summary(m02_OH)
+m1_OH <- lmer(formula_OH, data_a_b_O_H, REML = FALSE)
+summary(m1_OH)
+
+# porownanie modeli
+anova(m0_OH, m01_OH)
+anova(m01_OH, m02_OH)
+anova(m02_OH, m1_OH)
+```
+
+```{r}
+grouped_ggwithinstats(
+  data            = data_a_b_O_H,
+  x               = cond,
+  y               = delta_r,
+  grouping.var    = group,
+  subject.id = pid,
+  point.path = TRUE,
+  xlab = "condition",
+  ylab = "Δr",
+  results.subtitle = FALSE,
+  digits = "signif")
+```
+
+## P - pitch
+### surprisal
+```{r}
+data_a_b_P_S<- data_r %>% filter(model == "P_S", (group == "non-musician" & filter == "filter_8-12") | (group == "musician" & filter == "filter_12-30"))
+
+formula_PS_0 <- c("delta_r ~ (1|pid)")
+formula_PS_01 <- c("delta_r ~ cond + (1|pid)")
+formula_PS_02 <- c("delta_r ~ cond + group + (1|pid)")
+formula_PS <- c("delta_r ~ cond * group + (1|pid)")
+
+m0_PS <- lmer(formula_PS_0, data_a_b_P_S, REML = FALSE)
+summary(m0_PS)
+m01_PS <- lmer(formula_PS_01, data_a_b_P_S, REML = FALSE)
+summary(m01_PS)
+m02_PS <- lmer(formula_PS_02, data_a_b_P_S, REML = FALSE)
+summary(m02_PS)
+m1_PS <- lmer(formula_PS, data_a_b_P_S, REML = FALSE)
+summary(m1_PS)
+
+# porownanie modeli
+anova(m0_PS, m01_PS)
+anova(m01_PS, m02_PS)
+anova(m02_PS, m1_PS)
+```
+
+```{r}
+grouped_ggwithinstats(
+  data            = data_a_b_P_S,
+  x               = cond,
+  y               = delta_r,
+  grouping.var    = group,
+  subject.id = pid,
+  point.path = TRUE,
+  xlab = "condition",
+  ylab = "Δr",
+  results.subtitle = FALSE,
+  digits = "signif")
+```
+
+### entropy
+```{r}
+data_a_b_P_H<- data_r %>% filter(model == "P_H", (group == "non-musician" & filter == "filter_8-12") | (group == "musician" & filter == "filter_12-30"))
+
+formula_PH_0 <- c("delta_r ~ (1|pid)")
+formula_PH_01 <- c("delta_r ~ cond + (1|pid)")
+formula_PH_02 <- c("delta_r ~ cond + group + (1|pid)")
+formula_PH <- c("delta_r ~ cond * group + (1|pid)")
+
+m0_PH <- lmer(formula_PH_0, data_a_b_P_H, REML = FALSE)
+summary(m0_PH)
+m01_PH <- lmer(formula_PH_01, data_a_b_P_H, REML = FALSE)
+summary(m01_PH)
+m02_PH <- lmer(formula_PH_02, data_a_b_P_H, REML = FALSE)
+summary(m02_PH)
+m1_PH <- lmer(formula_PH, data_a_b_P_H, REML = FALSE)
+summary(m1_PH)
+
+# porownanie modeli
+anova(m0_PH, m01_PH)
+anova(m01_PH, m02_PH)
+anova(m02_PH, m1_PH)
+```
+
+```{r}
+grouped_ggwithinstats(
+  data            = data_a_b_P_H,
+  x               = cond,
+  y               = delta_r,
+  grouping.var    = group,
+  subject.id = pid,
+  point.path = TRUE,
+  xlab = "condition",
+  ylab = "Δr",
+  results.subtitle = FALSE,
+  digits = "signif")
+```
+
+## PO - pitch and onset
+### surprisal
+```{r}
+data_a_b_PO_S<- data_r %>% filter(model == "PO_S", (group == "non-musician" & filter == "filter_8-12") | (group == "musician" & filter == "filter_12-30"))
+
+formula_POS_0 <- c("delta_r ~ (1|pid)")
+formula_POS_01 <- c("delta_r ~ cond + (1|pid)")
+formula_POS_02 <- c("delta_r ~ cond + group + (1|pid)")
+formula_POS <- c("delta_r ~ cond * group + (1|pid)")
+
+m0_POS <- lmer(formula_POS_0, data_a_b_PO_S, REML = FALSE)
+summary(m0_POS)
+m01_POS <- lmer(formula_POS_01, data_a_b_PO_S, REML = FALSE)
+summary(m01_POS)
+m02_POS <- lmer(formula_POS_02, data_a_b_PO_S, REML = FALSE)
+summary(m02_POS)
+m1_POS <- lmer(formula_POS, data_a_b_PO_S, REML = FALSE)
+summary(m1_POS)
+
+# porownanie modeli
+anova(m0_POS, m01_POS)
+anova(m01_POS, m02_POS)
+anova(m02_POS, m1_POS)
+```
+
+```{r}
+grouped_ggwithinstats(
+  data            = data_a_b_PO_S,
+  x               = cond,
+  y               = delta_r,
+  grouping.var    = group,
+  subject.id = pid,
+  point.path = TRUE,
+  xlab = "condition",
+  ylab = "Δr",
+  results.subtitle = FALSE,
+  digits = "signif")
+```
+
+### entropy
+```{r}
+data_a_b_PO_H<- data_r %>% filter(model == "PO_H", (group == "non-musician" & filter == "filter_8-12") | (group == "musician" & filter == "filter_12-30"))
+
+formula_POH_0 <- c("delta_r ~ (1|pid)")
+formula_POH_01 <- c("delta_r ~ cond + (1|pid)")
+formula_POH_02 <- c("delta_r ~ cond + group + (1|pid)")
+formula_POH <- c("delta_r ~ cond * group + (1|pid)")
+  
+m0_POH <- lmer(formula_POH_0, data_a_b_PO_H, REML = FALSE)
+summary(m0_POH)
+m01_POH <- lmer(formula_POH_01, data_a_b_PO_H, REML = FALSE)
+summary(m01_POH)
+m02_POH <- lmer(formula_POH_02, data_a_b_PO_H, REML = FALSE)
+summary(m02_POH)
+m1_POH <- lmer(formula_POH, data_a_b_PO_H, REML = FALSE)
+summary(m1_POH)
+
+# porownanie modeli
+anova(m0_POH, m01_POH)
+anova(m01_POH, m02_POH)
+anova(m02_POH, m1_POH)
+```
+
+```{r}
+grouped_ggwithinstats(
+  data            = data_a_b_PO_H,
+  x               = cond,
+  y               = delta_r,
+  grouping.var    = group,
+  subject.id = pid,
+  point.path = TRUE,
+  xlab = "condition",
+  ylab = "Δr",
+  results.subtitle = FALSE,
+  digits = "signif")
+```
+
+# models | filter 1-4
+
+## A - acoustic
+```{r}
+data_1_4_A <- data_r %>% filter(model == "A") %>% filter(filter == "filter_1-4")
+
+formula_A_0 <- c("delta_r ~ (1|pid)")
+formula_A_01 <- c("delta_r ~ cond + (1|pid)")
+formula_A_02 <- c("delta_r ~ cond + group + (1|pid)")
+formula_A <- c("delta_r ~ cond * group + (1|pid)")
+
+m0_A <- lmer(formula_A_0, data_1_4_A, REML = FALSE)
+summary(m0_A)
+m01_A <- lmer(formula_A_01, data_1_4_A, REML = FALSE)
+summary(m01_A)
+m02_A <- lmer(formula_A_02, data_1_4_A, REML = FALSE)
+summary(m02_A)
+m1_A <- lmer(formula_A, data_1_4_A, REML = FALSE)
+summary(m1_A)
+
+# porownanie modeli
+anova(m0_A, m01_A)
+anova(m01_A, m02_A)
+anova(m02_A, m1_A)
+```
+
+```{r}
+grouped_ggwithinstats(
+  data            = data_1_4_A,
+  x               = cond,
+  y               = delta_r,
+  grouping.var    = group, 
+  subject.id = pid,
+  point.path = TRUE,
+  ylab = "Δr",
+  results.subtitle = FALSE,
+  digits = "signif")
+```
+
+## O - onset from IDyOM
+### surprisal
+```{r}
+data_1_4_O_S <- data_r %>% filter(model == "O_S") %>% filter(filter == "filter_1-4")
+
+formula_OS_0 <- c("delta_r ~ (1|pid)")
+formula_OS_01 <- c("delta_r ~ cond + (1|pid)")
+formula_OS_02 <- c("delta_r ~ cond + group + (1|pid)")
+formula_OS <- c("delta_r ~ cond * group + (1|pid)")
+
+m0_OS <- lmer(formula_OS_0, data_1_4_O_S, REML = FALSE)
+summary(m0_OS)
+m01_OS <- lmer(formula_OS_01, data_1_4_O_S, REML = FALSE)
+summary(m01_OS)
+m02_OS <- lmer(formula_OS_02, data_1_4_O_S, REML = FALSE)
+summary(m02_OS)
+m1_OS <- lmer(formula_OS, data_1_4_O_S, REML = FALSE)
+summary(m1_OS)
+
+# porownanie modeli
+anova(m0_OS, m01_OS)
+anova(m01_OS, m02_OS)
+anova(m02_OS, m1_OS)
+
+```
+
+```{r}
+grouped_ggwithinstats(
+  data            = data_1_4_O_S,
+  x               = cond,
+  y               = delta_r,
+  grouping.var    = group,
+  subject.id = pid,
+  point.path = TRUE,
+  xlab = "condition",
+  ylab = "Δr",
+  results.subtitle = FALSE,
+  digits = "signif")
+```
+
+### entropy
+```{r}
+data_1_4_O_H <- data_r %>% filter(model == "O_H") %>% filter(filter == "filter_1-4")
+
+formula_OH_0 <- c("delta_r ~ (1|pid)")
+formula_OH_01 <- c("delta_r ~ cond + (1|pid)")
+formula_OH_02 <- c("delta_r ~ cond + group + (1|pid)")
+formula_OH <- c("delta_r ~ cond * group + (1|pid)")
+
+m0_OH <- lmer(formula_OH_0, data_1_4_O_H, REML = FALSE)
+summary(m0_OH)
+m01_OH <- lmer(formula_OH_01, data_1_4_O_H, REML = FALSE)
+summary(m01_OH)
+m02_OH <- lmer(formula_OH_02, data_1_4_O_H, REML = FALSE)
+summary(m02_OH)
+m1_OH <- lmer(formula_OH, data_1_4_O_H, REML = FALSE)
+summary(m1_OH)
+
+# porownanie modeli
+anova(m0_OH, m01_OH)
+anova(m01_OH, m02_OH)
+anova(m02_OH, m1_OH)
+
+```
+
+```{r}
+grouped_ggwithinstats(
+  data            = data_1_4_O_H,
+  x               = cond,
+  y               = delta_r,
+  grouping.var    = group,
+  subject.id = pid,
+  point.path = TRUE,
+  xlab = "condition",
+  ylab = "Δr",
+  results.subtitle = FALSE,
+  digits = "signif")
+```
+
+## P - pitch
+### surprisal
+```{r}
+data_1_4_P_S<- data_r %>% filter(model == "P_S") %>% filter(filter == "filter_1-4")
+
+formula_PS_0 <- c("delta_r ~ (1|pid)")
+formula_PS_01 <- c("delta_r ~ cond + (1|pid)")
+formula_PS_02 <- c("delta_r ~ cond + group + (1|pid)")
+formula_PS <- c("delta_r ~ cond * group + (1|pid)")
+
+m0_PS <- lmer(formula_PS_0, data_1_4_P_S, REML = FALSE)
+summary(m0_PS)
+m01_PS <- lmer(formula_PS_01, data_1_4_P_S, REML = FALSE)
+summary(m01_PS)
+m02_PS <- lmer(formula_PS_02, data_1_4_P_S, REML = FALSE)
+summary(m02_PS)
+m1_PS <- lmer(formula_PS, data_1_4_P_S, REML = FALSE)
+summary(m1_PS)
+
+# porownanie modeli
+anova(m0_PS, m01_PS) # bodatszy model jest istotnie lepiej dopasowany do danych
+anova(m01_PS, m02_PS)
+anova(m02_PS, m1_PS)
+```
+
+```{r}
+grouped_ggwithinstats(
+  data            = data_1_4_P_S,
+  x               = cond,
+  y               = delta_r,
+  grouping.var    = group,
+  subject.id = pid,
+  point.path = TRUE,
+  xlab = "condition",
+  ylab = "Δr",
+  results.subtitle = FALSE,
+  digits = "signif")
+```
+
+### entropy
+```{r}
+data_1_4_P_H<- data_r %>% filter(model == "P_H") %>% filter(filter == "filter_1-4")
+
+formula_PH_0 <- c("delta_r ~ (1|pid)")
+formula_PH_01 <- c("delta_r ~ cond + (1|pid)")
+formula_PH_02 <- c("delta_r ~ cond + group + (1|pid)")
+formula_PH <- c("delta_r ~ cond * group + (1|pid)")
+
+m0_PH <- lmer(formula_PH_0, data_1_4_P_H, REML = FALSE)
+summary(m0_PH)
+m01_PH <- lmer(formula_PH_01, data_1_4_P_H, REML = FALSE)
+summary(m01_PH)
+m02_PH <- lmer(formula_PH_02, data_1_4_P_H, REML = FALSE)
+summary(m02_PH)
+m1_PH <- lmer(formula_PH, data_1_4_P_H, REML = FALSE)
+summary(m1_PH)
+
+# porownanie modeli
+anova(m0_PH, m01_PH)
+anova(m01_PH, m02_PH)
+anova(m02_PH, m1_PH)
+```
+
+```{r}
+grouped_ggwithinstats(
+  data            = data_1_4_P_H,
+  x               = cond,
+  y               = delta_r,
+  grouping.var    = group,
+  subject.id = pid,
+  point.path = TRUE,
+  xlab = "condition",
+  ylab = "Δr",
+  results.subtitle = FALSE,
+  digits = "signif")
+```
+
+## PO - pitch and onset
+### surprisal
+```{r}
+data_1_4_PO_S<- data_r %>% filter(model == "PO_S") %>% filter(filter == "filter_1-4")
+
+formula_POS_0 <- c("delta_r ~ (1|pid)")
+formula_POS_01 <- c("delta_r ~ cond + (1|pid)")
+formula_POS_02 <- c("delta_r ~ cond + group + (1|pid)")
+formula_POS <- c("delta_r ~ cond * group + (1|pid)")
+
+m0_POS <- lmer(formula_POS_0, data_1_4_PO_S, REML = FALSE)
+summary(m0_POS)
+m01_POS <- lmer(formula_POS_01, data_1_4_PO_S, REML = FALSE)
+summary(m01_POS)
+m02_POS <- lmer(formula_POS_02, data_1_4_PO_S, REML = FALSE)
+summary(m02_POS)
+m1_POS <- lmer(formula_POS, data_1_4_PO_S, REML = FALSE)
+summary(m1_POS)
+
+# porownanie modeli
+anova(m0_POS, m01_POS)
+anova(m01_POS, m02_POS)
+anova(m02_POS, m1_POS)
+```
+
+```{r}
+grouped_ggwithinstats(
+  data            = data_1_4_PO_S,
+  x               = cond,
+  y               = delta_r,
+  grouping.var    = group,
+  subject.id = pid,
+  point.path = TRUE,
+  ylab = "Δr",
+  results.subtitle = FALSE,
+  digits = "signif")
+```
+
+### entropy
+```{r}
+data_1_4_PO_H<- data_r %>% filter(model == "PO_H") %>% filter(filter == "filter_1-4")
+
+formula_POH_0 <- c("delta_r ~ (1|pid)")
+formula_POH_01 <- c("delta_r ~ cond + (1|pid)")
+formula_POH_02 <- c("delta_r ~ cond + group + (1|pid)")
+formula_POH <- c("delta_r ~ cond * group + (1|pid)")
+  
+m0_POH <- lmer(formula_POH_0, data_1_4_PO_H, REML = FALSE)
+summary(m0_POH)
+m01_POH <- lmer(formula_POH_01, data_1_4_PO_H, REML = FALSE)
+summary(m01_POH)
+m02_POH <- lmer(formula_POH_02, data_1_4_PO_H, REML = FALSE)
+summary(m02_POH)
+m1_POH <- lmer(formula_POH, data_1_4_PO_H, REML = FALSE)
+summary(m1_POH)
+
+# porownanie modeli
+anova(m0_POH, m01_POH)
+anova(m01_POH, m02_POH)
+anova(m02_POH, m1_POH)
+```
+
+```{r}
+grouped_ggwithinstats(
+  data            = data_1_4_PO_H,
+  x               = cond,
+  y               = delta_r,
+  grouping.var    = group,
+  subject.id = pid,
+  point.path = TRUE,
+  ylab = "Δr",
+  results.subtitle = FALSE,
+  digits = "signif")
+```
+
+# models | filter 4-8
+## A - acoustic
+```{r}
+data_4_8_A <- data_r %>% filter(model == "A") %>% filter(filter == "filter_4-8")
+
+formula_A_0 <- c("delta_r ~ (1|pid)")
+formula_A_01 <- c("delta_r ~ cond + (1|pid)")
+formula_A_02 <- c("delta_r ~ cond + group + (1|pid)")
+formula_A <- c("delta_r ~ cond * group + (1|pid)")
+
+m0_A <- lmer(formula_A_0, data_4_8_A, REML = FALSE)
+summary(m0_A)
+m01_A <- lmer(formula_A_01, data_4_8_A, REML = FALSE)
+summary(m01_A)
+m02_A <- lmer(formula_A_02, data_4_8_A, REML = FALSE)
+summary(m02_A)
+m1_A <- lmer(formula_A, data_4_8_A, REML = FALSE)
+summary(m1_A)
+
+# porownanie modeli
+anova(m0_A, m01_A)
+anova(m01_A, m02_A)
+anova(m02_A, m1_A)
+```
+
+```{r}
+grouped_ggwithinstats(
+  data            = data_4_8_A,
+  x               = cond,
+  y               = delta_r,
+  grouping.var    = group,
+  subject.id = pid,
+  point.path = TRUE,
+  ylab = "Δr",
+  results.subtitle = FALSE,
+  digits = "signif")
+```
+
+## O - onset
+### surprisal
+```{r}
+data_4_8_O_S <- data_r %>% filter(model == "O_S") %>% filter(filter == "filter_4-8")
+
+formula_OS_0 <- c("delta_r ~ (1|pid)")
+formula_OS_01 <- c("delta_r ~ cond + (1|pid)")
+formula_OS_02 <- c("delta_r ~ cond + group + (1|pid)")
+formula_OS <- c("delta_r ~ cond * group + (1|pid)")
+
+m0_OS <- lmer(formula_OS_0, data_4_8_O_S, REML = FALSE)
+summary(m0_OS)
+m01_OS <- lmer(formula_OS_01, data_4_8_O_S, REML = FALSE)
+summary(m01_OS)
+m02_OS <- lmer(formula_OS_02, data_4_8_O_S, REML = FALSE)
+summary(m02_OS)
+m1_OS <- lmer(formula_OS, data_4_8_O_S, REML = FALSE)
+summary(m1_OS)
+
+# porownanie modeli
+anova(m0_OS, m01_OS)
+anova(m01_OS, m02_OS)
+anova(m02_OS, m1_OS)
+```
+
+```{r}
+grouped_ggwithinstats(
+  data            = data_4_8_O_S,
+  x               = cond,
+  y               = delta_r,
+  grouping.var    = group,
+  subject.id = pid,
+  point.path = TRUE,
+  ylab = "Δr",
+  results.subtitle = FALSE, 
+  digits = "signif")
+```
+
+### entropy
+```{r}
+data_4_8_O_H <- data_r %>% filter(model == "O_H") %>% filter(filter == "filter_4-8")
+
+formula_OH_0 <- c("delta_r ~ (1|pid)")
+formula_OH_01 <- c("delta_r ~ cond + (1|pid)")
+formula_OH_02 <- c("delta_r ~ cond + group + (1|pid)")
+formula_OH <- c("delta_r ~ cond * group + (1|pid)")
+
+m0_OH <- lmer(formula_OH_0, data_4_8_O_H, REML = FALSE)
+summary(m0_OH)
+m01_OH <- lmer(formula_OH_01, data_4_8_O_H, REML = FALSE)
+summary(m01_OH)
+m02_OH <- lmer(formula_OH_02, data_4_8_O_H, REML = FALSE)
+summary(m02_OH)
+m1_OH <- lmer(formula_OH, data_4_8_O_H, REML = FALSE)
+summary(m1_OH)
+
+# porownanie modeli
+anova(m0_OH, m01_OH)
+anova(m01_OH, m02_OH)
+anova(m02_OH, m1_OH)
+```
+
+```{r}
+grouped_ggwithinstats(
+  data            = data_4_8_O_H,
+  x               = cond,
+  y               = delta_r,
+  grouping.var    = group,
+  subject.id = pid,
+  point.path = TRUE,
+  ylab = "Δr",
+  results.subtitle = FALSE,
+  digits = "signif")
+```
+
+## P - pitch
+### surprisal
+```{r}
+data_4_8_P_S <- data_r %>% filter(model == "P_S") %>% filter(filter == "filter_4-8")
+
+formula_PS_0 <- c("delta_r ~ (1|pid)")
+formula_PS_01 <- c("delta_r ~ cond + (1|pid)")
+formula_PS_02 <- c("delta_r ~ cond + group + (1|pid)")
+formula_PS <- c("delta_r ~ cond * group + (1|pid)")
+
+m0_PS <- lmer(formula_PS_0, data_4_8_P_S, REML = FALSE)
+summary(m0_PS)
+m01_PS <- lmer(formula_PS_01, data_4_8_P_S, REML = FALSE)
+summary(m01_PS)
+m02_PS <- lmer(formula_PS_02, data_4_8_P_S, REML = FALSE)
+summary(m02_PS)
+m1_PS <- lmer(formula_PS, data_4_8_P_S, REML = FALSE)
+summary(m1_PS)
+
+# porownanie modeli
+anova(m0_PS, m01_PS)
+anova(m01_PS, m02_PS)
+anova(m02_PS, m1_PS)
+```
+
+```{r}
+grouped_ggwithinstats(
+  data            = data_4_8_P_S,
+  x               = cond,
+  y               = delta_r,
+  grouping.var    = group,
+  subject.id = pid,
+  point.path = TRUE,
+  ylab = "Δr",
+  results.subtitle = FALSE,
+  digits = "signif")
+```
+
+### entropy
+```{r}
+data_4_8_P_H <- data_r %>% filter(model == "P_H") %>% filter(filter == "filter_4-8")
+
+formula_PH_0 <- c("delta_r ~ (1|pid)")
+formula_PH_01 <- c("delta_r ~ cond + (1|pid)")
+formula_PH_02 <- c("delta_r ~ cond + group + (1|pid)")
+formula_PH <- c("delta_r ~ cond * group + (1|pid)")
+
+m0_PH <- lmer(formula_PH_0, data_4_8_P_H, REML = FALSE)
+summary(m0_PH)
+m01_PH <- lmer(formula_PH_01, data_4_8_P_H, REML = FALSE)
+summary(m01_PH)
+m02_PH <- lmer(formula_PH_02, data_4_8_P_H, REML = FALSE)
+summary(m02_PH)
+m1_PH <- lmer(formula_PH, data_4_8_P_H, REML = FALSE)
+summary(m1_PH)
+
+# porownanie modeli
+anova(m0_PH, m01_PH)
+anova(m01_PH, m02_PH)
+anova(m02_PH, m1_PH)
+
+dupa_r <- data_r %>% filter(filter != "filter_1-8" & filter != "filter_1-30")%>% filter(model == "P_H")
+m_dupa <- lmer(delta_r ~ cond * group * filter + (1|pid), dupa_r, REML=FALSE)
+anova(m_dupa)
+em_A <- emmeans(m_dupa, ~ cond * filter)
+pairs(em_A)
+```
+
+```{r}
+grouped_ggwithinstats(
+  data            = data_4_8_P_H,
+  x               = cond,
+  y               = delta_r,
+  grouping.var    = group,
+  subject.id = pid,
+  point.path = TRUE,
+  ylab = "Δr",
+  results.subtitle = FALSE,
+  digits = "signif")
+```
+
+## PO - pitch and onset
+### surprisal
+```{r}
+data_4_8_PO_S<- data_r %>% filter(model == "PO_S") %>% filter(filter == "filter_4-8")
+
+formula_POS_0 <- c("delta_r ~ (1|pid)")
+formula_POS_01 <- c("delta_r ~ cond + (1|pid)")
+formula_POS_02 <- c("delta_r ~ cond + group + (1|pid)")
+formula_POS <- c("delta_r ~ cond * group + (1|pid)")
+
+m0_POS <- lmer(formula_POS_0, data_4_8_PO_S, REML = FALSE)
+summary(m0_POS)
+m01_POS <- lmer(formula_POS_01, data_4_8_PO_S, REML = FALSE)
+summary(m01_POS)
+m02_POS <- lmer(formula_POS_02, data_4_8_PO_S, REML = FALSE)
+summary(m02_POS)
+m1_POS <- lmer(formula_POS, data_4_8_PO_S, REML = FALSE)
+summary(m1_POS)
+
+# porownanie modeli
+anova(m0_POS, m01_POS)
+anova(m01_POS, m02_POS)
+anova(m02_POS, m1_POS)
+```
+
+```{r}
+grouped_ggwithinstats(
+  data            = data_4_8_PO_S,
+  x               = cond,
+  y               = delta_r,
+  grouping.var    = group,
+  subject.id = pid,
+  point.path = TRUE,
+  ylab = "Δr",
+  results.subtitle = FALSE,
+  digits = "signif")
+```
+
+### entropy
+```{r}
+data_4_8_PO_H<- data_r %>% filter(model == "PO_H") %>% filter(filter == "filter_4-8")
+
+formula_POH_0 <- c("delta_r ~ (1|pid)")
+formula_POH_01 <- c("delta_r ~ cond + (1|pid)")
+formula_POH_02 <- c("delta_r ~ cond + group + (1|pid)")
+formula_POH <- c("delta_r ~ cond * group + (1|pid)")
+  
+m0_POH <- lmer(formula_POH_0, data_4_8_PO_H, REML = FALSE)
+summary(m0_POH)
+m01_POH <- lmer(formula_POH_01, data_4_8_PO_H, REML = FALSE)
+summary(m01_POH)
+m02_POH <- lmer(formula_POH_02, data_4_8_PO_H, REML = FALSE)
+summary(m02_POH)
+m1_POH <- lmer(formula_POH, data_4_8_PO_H, REML = FALSE)
+summary(m1_POH)
+
+# porownanie modeli
+anova(m0_POH, m01_POH)
+anova(m01_POH, m02_POH)
+anova(m02_POH, m1_POH)
+```
+
+```{r}
+grouped_ggwithinstats(
+  data            = data_4_8_PO_H,
+  x               = cond,
+  y               = delta_r,
+  grouping.var    = group,
+  subject.id = pid,
+  point.path = TRUE,
+  ylab = "Δr",
+  results.subtitle = FALSE,
+  digits = "signif")
+```
+
+# models | filter 8-12
+## A - acoustic
+```{r}
+data_8_12_A<- data_r %>% filter(model == "A") %>% filter(filter == "filter_8-12")
+
+formula_A_0 <- c("delta_r ~ (1|pid)")
+formula_A_01 <- c("delta_r ~ cond + (1|pid)")
+formula_A_02 <- c("delta_r ~ cond + group + (1|pid)")
+formula_A <- c("delta_r ~ cond * group + (1|pid)")
+
+m0_A <- lmer(formula_A_0, data_8_12_A, REML = FALSE)
+summary(m0_A)
+m01_A <- lmer(formula_A_01, data_8_12_A, REML = FALSE)
+summary(m01_A)
+m02_A <- lmer(formula_A_02, data_8_12_A, REML = FALSE)
+summary(m02_A)
+m1_A <- lmer(formula_A, data_8_12_A, REML = FALSE)
+summary(m1_A)
+
+# porownanie modeli
+anova(m0_A, m01_A)
+anova(m01_A, m02_A)
+anova(m02_A, m1_A)
+```
+
+```{r}
+grouped_ggwithinstats(
+  data            = data_8_12_A,
+  x               = cond,
+  y               = delta_r,
+  grouping.var    = group,
+  subject.id = pid,
+  point.path = TRUE,
+  ylab = "Δr",
+  results.subtitle = FALSE,
+  digits = "signif")
+```
+## O - onset
+### surprisal
+```{r}
+data_8_12_O_S <- data_r %>% filter(model == "O_S") %>% filter(filter == "filter_8-12")
+
+formula_OS_0 <- c("delta_r ~ (1|pid)")
+formula_OS_01 <- c("delta_r ~ cond + (1|pid)")
+formula_OS_02 <- c("delta_r ~ cond + group + (1|pid)")
+formula_OS <- c("delta_r ~ cond * group + (1|pid)")
+
+m0_OS <- lmer(formula_OS_0, data_8_12_O_S, REML = FALSE)
+summary(m0_OS)
+m01_OS <- lmer(formula_OS_01, data_8_12_O_S, REML = FALSE)
+summary(m01_OS)
+m02_OS <- lmer(formula_OS_02, data_8_12_O_S, REML = FALSE)
+summary(m02_OS)
+m1_OS <- lmer(formula_OS, data_8_12_O_S, REML = FALSE)
+summary(m1_OS)
+
+# porownanie modeli
+anova(m0_OS, m01_OS)
+anova(m01_OS, m02_OS)
+anova(m02_OS, m1_OS)
+```
+
+```{r}
+grouped_ggwithinstats(
+  data            = data_8_12_O_S,
+  x               = cond,
+  y               = delta_r,
+  grouping.var    = group,
+  subject.id = pid,
+  point.path = TRUE,
+  ylab = "Δr",
+  results.subtitle = FALSE,
+  digits = "signif")
+```
+
+### entropy
+```{r}
+data_8_12_O_H <- data_r %>% filter(model == "O_H") %>% filter(filter == "filter_8-12")
+
+formula_OH_0 <- c("delta_r ~ (1|pid)")
+formula_OH_01 <- c("delta_r ~ cond + (1|pid)")
+formula_OH_02 <- c("delta_r ~ cond + group + (1|pid)")
+formula_OH <- c("delta_r ~ cond * group + (1|pid)")
+
+m0_OH <- lmer(formula_OH_0, data_8_12_O_H, REML = FALSE)
+summary(m0_OH)
+m01_OH <- lmer(formula_OH_01, data_8_12_O_H, REML = FALSE)
+summary(m01_OH)
+m02_OH <- lmer(formula_OH_02, data_8_12_O_H, REML = FALSE)
+summary(m02_OH)
+m1_OH <- lmer(formula_OH, data_8_12_O_H, REML = FALSE)
+summary(m1_OH)
+
+# porownanie modeli
+anova(m0_OH, m01_OH)
+anova(m01_OH, m02_OH)
+anova(m02_OH, m1_OH)
+```
+
+```{r}
+grouped_ggwithinstats(
+  data            = data_8_12_O_H,
+  x               = cond,
+  y               = delta_r,
+  grouping.var    = group,
+  subject.id = pid,
+  point.path = TRUE,
+  ylab = "Δr",
+  results.subtitle = FALSE,
+  digits = "signif")
+```
+
+## P - pitch
+### surprisal
+```{r}
+data_8_12_P_S <- data_r %>% filter(model == "P_S") %>% filter(filter == "filter_8-12")
+
+formula_PS_0 <- c("delta_r ~ (1|pid)")
+formula_PS_01 <- c("delta_r ~ cond + (1|pid)")
+formula_PS_02 <- c("delta_r ~ cond + group + (1|pid)")
+formula_PS <- c("delta_r ~ cond * group + (1|pid)")
+
+m0_PS <- lmer(formula_PS_0, data_8_12_P_S, REML = FALSE)
+summary(m0_PS)
+m01_PS <- lmer(formula_PS_01, data_8_12_P_S, REML = FALSE)
+summary(m01_PS)
+m02_PS <- lmer(formula_PS_02, data_8_12_P_S, REML = FALSE)
+summary(m02_PS)
+m1_PS <- lmer(formula_PS, data_8_12_P_S, REML = FALSE)
+summary(m1_PS)
+
+# porownanie modeli
+anova(m0_PS, m01_PS)
+anova(m01_PS, m02_PS)
+anova(m02_PS, m1_PS)
+```
+
+```{r}
+grouped_ggwithinstats(
+  data            = data_8_12_P_S,
+  x               = cond,
+  y               = delta_r,
+  grouping.var    = group,
+  subject.id = pid,
+  point.path = TRUE,
+  ylab = "Δr",
+  results.subtitle = FALSE,
+  digits = "signif")
+```
+
+### entropy
+```{r}
+data_8_12_P_H <- data_r %>% filter(model == "P_H") %>% filter(filter == "filter_8-12")
+
+formula_PH_0 <- c("delta_r ~ (1|pid)")
+formula_PH_01 <- c("delta_r ~ cond + (1|pid)")
+formula_PH_02 <- c("delta_r ~ cond + group + (1|pid)")
+formula_PH <- c("delta_r ~ cond * group + (1|pid)")
+
+m0_PH <- lmer(formula_PH_0, data_8_12_P_H, REML = FALSE)
+summary(m0_PH)
+m01_PH <- lmer(formula_PH_01, data_8_12_P_H, REML = FALSE)
+summary(m01_PH)
+m02_PH <- lmer(formula_PH_02, data_8_12_P_H, REML = FALSE)
+summary(m02_PH)
+m1_PH <- lmer(formula_PH, data_8_12_P_H, REML = FALSE)
+summary(m1_PH)
+
+# porownanie modeli
+anova(m0_PH, m01_PH)
+anova(m01_PH, m02_PH)
+anova(m02_PH, m1_PH)
+```
+
+```{r}
+grouped_ggwithinstats(
+  data            = data_8_12_P_H,
+  x               = cond,
+  y               = delta_r,
+  grouping.var    = group,
+  subject.id = pid,
+  point.path = TRUE,
+  ylab = "Δr",
+  results.subtitle = FALSE,
+  digits = "signif")
+```
+
+## PO - pitch and onset
+### surprisal
+```{r}
+data_8_12_PO_S<- data_r %>% filter(model == "PO_S") %>% filter(filter == "filter_8-12")
+
+formula_POS_0 <- c("delta_r ~ (1|pid)")
+formula_POS_01 <- c("delta_r ~ cond + (1|pid)")
+formula_POS_02 <- c("delta_r ~ cond + group + (1|pid)")
+formula_POS <- c("delta_r ~ cond * group + (1|pid)")
+
+m0_POS <- lmer(formula_POS_0, data_8_12_PO_S, REML = FALSE)
+summary(m0_POS)
+m01_POS <- lmer(formula_POS_01, data_8_12_PO_S, REML = FALSE)
+summary(m01_POS)
+m02_POS <- lmer(formula_POS_02, data_8_12_PO_S, REML = FALSE)
+summary(m02_POS)
+m1_POS <- lmer(formula_POS, data_8_12_PO_S, REML = FALSE)
+summary(m1_POS)
+
+# porownanie modeli
+anova(m0_POS, m01_POS)
+anova(m01_POS, m02_POS)
+anova(m02_POS, m1_POS)
+```
+
+```{r}
+grouped_ggwithinstats(
+  data            = data_8_12_PO_S,
+  x               = cond,
+  y               = delta_r,
+  grouping.var    = group,
+  subject.id = pid,
+  point.path = TRUE,
+  ylab = "Δr",
+  results.subtitle = FALSE,
+  digits = "signif")
+```
+
+### entropy
+```{r}
+data_8_12_PO_H<- data_r %>% filter(model == "PO_H") %>% filter(filter == "filter_8-12")
+
+formula_POH_0 <- c("delta_r ~ (1|pid)")
+formula_POH_01 <- c("delta_r ~ cond + (1|pid)")
+formula_POH_02 <- c("delta_r ~ cond + group + (1|pid)")
+formula_POH <- c("delta_r ~ cond * group + (1|pid)")
+  
+m0_POH <- lmer(formula_POH_0, data_8_12_PO_H, REML = FALSE)
+summary(m0_POH)
+m01_POH <- lmer(formula_POH_01, data_8_12_PO_H, REML = FALSE)
+summary(m01_POH)
+m02_POH <- lmer(formula_POH_02, data_8_12_PO_H, REML = FALSE)
+summary(m02_POH)
+m1_POH <- lmer(formula_POH, data_8_12_PO_H, REML = FALSE)
+summary(m1_POH)
+
+# porownanie modeli
+anova(m0_POH, m01_POH)
+anova(m01_POH, m02_POH)
+anova(m02_POH, m1_POH)
+```
+
+```{r}
+grouped_ggwithinstats(
+  data            = data_8_12_PO_H,
+  x               = cond,
+  y               = delta_r,
+  grouping.var    = group,
+  subject.id = pid,
+  point.path = TRUE,
+  ylab = "Δr",
+  results.subtitle = FALSE,
+  digits = "signif")
+```
+
+# models | filter 12-30
+## A - acoustic
+```{r}
+data_12_30_A<- data_r %>% filter(model == "A") %>% filter(filter == "filter_12-30")
+
+formula_A_0 <- c("delta_r ~ (1|pid)")
+formula_A_01 <- c("delta_r ~ cond + (1|pid)")
+formula_A_02 <- c("delta_r ~ cond + group + (1|pid)")
+formula_A <- c("delta_r ~ cond * group + (1|pid)")
+
+m0_A <- lmer(formula_A_0, data_12_30_A, REML = FALSE)
+summary(m0_A)
+m01_A <- lmer(formula_A_01, data_12_30_A, REML = FALSE)
+summary(m01_A)
+m02_A <- lmer(formula_A_02, data_12_30_A, REML = FALSE)
+summary(m02_A)
+m1_A <- lmer(formula_A, data_12_30_A, REML = FALSE)
+summary(m1_A)
+
+# porownanie modeli
+anova(m0_A, m01_A)
+anova(m01_A, m02_A)
+anova(m02_A, m1_A)
+```
+
+```{r}
+grouped_ggwithinstats(
+  data            = data_12_30_A,
+  x               = cond,
+  y               = delta_r,
+  grouping.var    = group,
+  subject.id = pid,
+  point.path = TRUE,
+  ylab = "Δr",
+  results.subtitle = FALSE,
+  digits = "signif",
+  ggplot.component = list(
+    scale_y_continuous(
+    limits = c(0, 0.05),
+    breaks = seq(0, 0.1, 0.01)
+    )
+  ))
+```
+
+## O - onset
+### surprisal
+```{r}
+data_12_30_O_S <- data_r %>% filter(model == "O_S") %>% filter(filter == "filter_12-30")
+
+formula_OS_0 <- c("delta_r ~ (1|pid)")
+formula_OS_01 <- c("delta_r ~ cond + (1|pid)")
+formula_OS_02 <- c("delta_r ~ cond + group + (1|pid)")
+formula_OS <- c("delta_r ~ cond * group + (1|pid)")
+
+m0_OS <- lmer(formula_OS_0, data_12_30_O_S, REML = FALSE)
+summary(m0_OS)
+m01_OS <- lmer(formula_OS_01, data_12_30_O_S, REML = FALSE)
+summary(m01_OS)
+m02_OS <- lmer(formula_OS_02, data_12_30_O_S, REML = FALSE)
+summary(m02_OS)
+m1_OS <- lmer(formula_OS, data_12_30_O_S, REML = FALSE)
+summary(m1_OS)
+
+# porownanie modeli
+anova(m0_OS, m01_OS)
+anova(m01_OS, m02_OS)
+anova(m02_OS, m1_OS)
+```
+
+```{r}
+grouped_ggwithinstats(
+  data            = data_12_30_O_S,
+  x               = cond,
+  y               = delta_r,
+  grouping.var    = group,
+  subject.id = pid,
+  point.path = TRUE,
+  ylab = "Δr",
+  results.subtitle = FALSE,
+  digits = "signif",
+  ggplot.component = list(
+    scale_y_continuous(
+    limits = c(0, 0.03),
+    breaks = seq(0, 0.1, 0.01)
+    )
+  ))
+```
+
+### entropy
+```{r}
+data_12_30_O_H <- data_r %>% filter(model == "O_H") %>% filter(filter == "filter_12-30")
+
+formula_OH_0 <- c("delta_r ~ (1|pid)")
+formula_OH_01 <- c("delta_r ~ cond + (1|pid)")
+formula_OH_02 <- c("delta_r ~ cond + group + (1|pid)")
+formula_OH <- c("delta_r ~ cond * group + (1|pid)")
+
+m0_OH <- lmer(formula_OH_0, data_12_30_O_H, REML = FALSE)
+summary(m0_OH)
+m01_OH <- lmer(formula_OH_01, data_12_30_O_H, REML = FALSE)
+summary(m01_OH)
+m02_OH <- lmer(formula_OH_02, data_12_30_O_H, REML = FALSE)
+summary(m02_OH)
+m1_OH <- lmer(formula_OH, data_12_30_O_H, REML = FALSE)
+summary(m1_OH)
+
+# porownanie modeli
+anova(m0_OH, m01_OH)
+anova(m01_OH, m02_OH)
+anova(m02_OH, m1_OH)
+```
+
+```{r}
+grouped_ggwithinstats(
+  data            = data_12_30_O_H,
+  x               = cond,
+  y               = delta_r,
+  grouping.var    = group,
+  subject.id = pid,
+  point.path = TRUE,
+  ylab = "Δr",
+  results.subtitle = FALSE,
+  digits = "signif",
+  ggplot.component = list(
+    scale_y_continuous(
+    limits = c(0, 0.025),
+    breaks = seq(0, 0.1, 0.01)
+    )
+  ))
+```
+
+## P - pitch
+### surprisal
+```{r}
+data_12_30_P_S <- data_r %>% filter(model == "P_S") %>% filter(filter == "filter_12-30")
+
+formula_PS_0 <- c("delta_r ~ (1|pid)")
+formula_PS_01 <- c("delta_r ~ cond + (1|pid)")
+formula_PS_02 <- c("delta_r ~ cond + group + (1|pid)")
+formula_PS <- c("delta_r ~ cond * group + (1|pid)")
+
+m0_PS <- lmer(formula_PS_0, data_12_30_P_S, REML = FALSE)
+summary(m0_PS)
+m01_PS <- lmer(formula_PS_01, data_12_30_P_S, REML = FALSE)
+summary(m01_PS)
+m02_PS <- lmer(formula_PS_02, data_12_30_P_S, REML = FALSE)
+summary(m02_PS)
+m1_PS <- lmer(formula_PS, data_12_30_P_S, REML = FALSE)
+summary(m1_PS)
+
+# porownanie modeli
+anova(m0_PS, m01_PS)
+anova(m01_PS, m02_PS)
+anova(m02_PS, m1_PS)
+```
+
+```{r}
+grouped_ggwithinstats(
+  data            = data_12_30_P_S,
+  x               = cond,
+  y               = delta_r,
+  grouping.var    = group,
+  subject.id = pid,
+  point.path = TRUE,
+  ylab = "Δr",
+  results.subtitle = FALSE,
+  digits = "signif",
+  ggplot.component = list(
+    scale_y_continuous(
+    limits = c(0, 0.025),
+    breaks = seq(0, 0.1, 0.01)
+    )
+  ))
+```
+
+### entropy
+```{r}
+data_12_30_P_H <- data_r %>% filter(model == "P_H") %>% filter(filter == "filter_12-30")
+
+formula_PH_0 <- c("delta_r ~ (1|pid)")
+formula_PH_01 <- c("delta_r ~ cond + (1|pid)")
+formula_PH_02 <- c("delta_r ~ cond + group + (1|pid)")
+formula_PH <- c("delta_r ~ cond * group + (1|pid)")
+
+m0_PH <- lmer(formula_PH_0, data_12_30_P_H, REML = FALSE)
+summary(m0_PH)
+m01_PH <- lmer(formula_PH_01, data_12_30_P_H, REML = FALSE)
+summary(m01_PH)
+m02_PH <- lmer(formula_PH_02, data_12_30_P_H, REML = FALSE)
+summary(m02_PH)
+m1_PH <- lmer(formula_PH, data_12_30_P_H, REML = FALSE)
+summary(m1_PH)
+
+# porownanie modeli
+anova(m0_PH, m01_PH)
+anova(m01_PH, m02_PH)
+anova(m02_PH, m1_PH)
+```
+
+```{r}
+grouped_ggwithinstats(
+  data            = data_12_30_P_H,
+  x               = cond,
+  y               = delta_r,
+  grouping.var    = group,
+  subject.id = pid,
+  point.path = TRUE,
+  ylab = "Δr",
+  results.subtitle = FALSE,
+  digits = "signif",
+  ggplot.component = list(
+    scale_y_continuous(
+    limits = c(0, 0.025),
+    breaks = seq(0, 0.1, 0.01)
+    )
+  ))
+```
+
+# models | filter 1-8
+## A - acoustic
+
+```{r}
+data_1_8_A<- data_r %>% filter(model == "A") %>% filter(filter == "filter_1-8")
+
+formula_A_0 <- c("delta_r ~ (1|pid)")
+formula_A_01 <- c("delta_r ~ cond + (1|pid)")
+formula_A_02 <- c("delta_r ~ cond + group + (1|pid)")
+formula_A <- c("delta_r ~ cond * group + (1|pid)")
+
+m0_A <- lmer(formula_A_0, data_1_8_A, REML = FALSE)
+summary(m0_A)
+m01_A <- lmer(formula_A_01, data_1_8_A, REML = FALSE)
+summary(m01_A)
+m02_A <- lmer(formula_A_02, data_1_8_A, REML = FALSE)
+summary(m02_A)
+m1_A <- lmer(formula_A, data_1_8_A, REML = FALSE)
+summary(m1_A)
+
+# porownanie modeli
+anova(m0_A, m01_A)
+anova(m01_A, m02_A)
+anova(m02_A, m1_A)
+```
+
+```{r}
+grouped_ggwithinstats(
+  data            = data_1_8_A,
+  x               = cond,
+  y               = delta_r,
+  grouping.var    = group,
+  subject.id = pid,
+  point.path = TRUE,
+  ylab = "Δr",
+  results.subtitle = FALSE,
+  digits = "signif")
+```
+
+## O - onset
+### surprisal
+```{r}
+data_1_8_O_S <- data_r %>% filter(model == "O_S") %>% filter(filter == "filter_1-8")
+
+formula_OS_0 <- c("delta_r ~ (1|pid)")
+formula_OS_01 <- c("delta_r ~ cond + (1|pid)")
+formula_OS_02 <- c("delta_r ~ cond + group + (1|pid)")
+formula_OS <- c("delta_r ~ cond * group + (1|pid)")
+
+m0_OS <- lmer(formula_OS_0, data_1_8_O_S, REML = FALSE)
+summary(m0_OS)
+m01_OS <- lmer(formula_OS_01, data_1_8_O_S, REML = FALSE)
+summary(m01_OS)
+m02_OS <- lmer(formula_OS_02, data_1_8_O_S, REML = FALSE)
+summary(m02_OS)
+m1_OS <- lmer(formula_OS, data_1_8_O_S, REML = FALSE)
+summary(m1_OS)
+
+# porownanie modeli
+anova(m0_OS, m01_OS)
+anova(m01_OS, m02_OS)
+anova(m02_OS, m1_OS)
+```
+
+```{r}
+grouped_ggwithinstats(
+  data            = data_1_8_O_S,
+  x               = cond,
+  y               = delta_r,
+  grouping.var    = group,
+  subject.id = pid,
+  point.path = TRUE,
+  ylab = "Δr",
+  results.subtitle = FALSE,
+  digits = "signif")
+```
+
+### entropy
+```{r}
+data_1_8_O_H <- data_r %>% filter(model == "O_H") %>% filter(filter == "filter_1-8")
+
+formula_OH_0 <- c("delta_r ~ (1|pid)")
+formula_OH_01 <- c("delta_r ~ cond + (1|pid)")
+formula_OH_02 <- c("delta_r ~ cond + group + (1|pid)")
+formula_OH <- c("delta_r ~ cond * group + (1|pid)")
+
+m0_OH <- lmer(formula_OH_0, data_1_8_O_H, REML = FALSE)
+summary(m0_OH)
+m01_OH <- lmer(formula_OH_01, data_1_8_O_H, REML = FALSE)
+summary(m01_OH)
+m02_OH <- lmer(formula_OH_02, data_1_8_O_H, REML = FALSE)
+summary(m02_OH)
+m1_OH <- lmer(formula_OH, data_1_8_O_H, REML = FALSE)
+summary(m1_OH)
+
+# porownanie modeli
+anova(m0_OH, m01_OH)
+anova(m01_OH, m02_OH)
+anova(m02_OH, m1_OH)
+```
+
+```{r}
+grouped_ggwithinstats(
+  data            = data_1_8_O_H,
+  x               = cond,
+  y               = delta_r,
+  grouping.var    = group,
+  subject.id = pid,
+  point.path = TRUE,
+  ylab = "Δr",
+  results.subtitle = FALSE,
+  digits = "signif",
+  ggplot.component = list(
+    scale_y_continuous(
+    limits = c(0, 0.04),
+    breaks = seq(0, 0.1, 0.01)
+    )
+  ))
+```
+
+## P - pitch
+### surprisal
+```{r}
+data_1_8_P_S <- data_r %>% filter(model == "P_S") %>% filter(filter == "filter_1-8")
+
+formula_PS_0 <- c("delta_r ~ (1|pid)")
+formula_PS_01 <- c("delta_r ~ cond + (1|pid)")
+formula_PS_02 <- c("delta_r ~ cond + group + (1|pid)")
+formula_PS <- c("delta_r ~ cond * group + (1|pid)")
+
+m0_PS <- lmer(formula_PS_0, data_1_8_P_S, REML = FALSE)
+summary(m0_PS)
+m01_PS <- lmer(formula_PS_01, data_1_8_P_S, REML = FALSE)
+summary(m01_PS)
+m02_PS <- lmer(formula_PS_02, data_1_8_P_S, REML = FALSE)
+summary(m02_PS)
+m1_PS <- lmer(formula_PS, data_1_8_P_S, REML = FALSE)
+summary(m1_PS)
+
+# porownanie modeli
+anova(m0_PS, m01_PS)
+anova(m01_PS, m02_PS)
+anova(m02_PS, m1_PS)
+```
+
+```{r}
+grouped_ggwithinstats(
+  data            = data_1_8_P_S,
+  x               = cond,
+  y               = delta_r,
+  grouping.var    = group,
+  subject.id = pid,
+  point.path = TRUE,
+  ylab = "Δr",
+  results.subtitle = FALSE,
+  digits = "signif",
+  ggplot.component = list(
+    scale_y_continuous(
+    limits = c(0, 0.04),
+    breaks = seq(0, 0.1, 0.01)
+    )
+  ))
+```
+
+### entropy
+```{r}
+data_1_8_P_H <- data_r %>% filter(model == "P_H") %>% filter(filter == "filter_1-8")
+
+formula_PH_0 <- c("delta_r ~ (1|pid)")
+formula_PH_01 <- c("delta_r ~ cond + (1|pid)")
+formula_PH_02 <- c("delta_r ~ cond + group + (1|pid)")
+formula_PH <- c("delta_r ~ cond * group + (1|pid)")
+
+m0_PH <- lmer(formula_PH_0, data_1_8_P_H, REML = FALSE)
+summary(m0_PH)
+m01_PH <- lmer(formula_PH_01, data_1_8_P_H, REML = FALSE)
+summary(m01_PH)
+m02_PH <- lmer(formula_PH_02, data_1_8_P_H, REML = FALSE)
+summary(m02_PH)
+m1_PH <- lmer(formula_PH, data_1_8_P_H, REML = FALSE)
+summary(m1_PH)
+
+# porownanie modeli
+anova(m0_PH, m01_PH)
+anova(m01_PH, m02_PH)
+anova(m02_PH, m1_PH)
+```
+
+```{r}
+grouped_ggwithinstats(
+  data            = data_1_8_P_H,
+  x               = cond,
+  y               = delta_r,
+  grouping.var    = group,
+  subject.id = pid,
+  point.path = TRUE,
+  ylab = "Δr",
+  results.subtitle = FALSE,
+  digits = "signif",
+  ggplot.component = list(
+    scale_y_continuous(
+    limits = c(0, 0.04),
+    breaks = seq(0, 0.1, 0.01)
+    )
+  ))
+```

@@ -1,0 +1,30 @@
+{
+    "id": "051B0323",
+    "path": "~/ANL/ANL_inharmonic_melodies/git_repo/inharmonic_melodies/statistical_analysis/ANOVA.Rmd",
+    "project_path": "ANOVA.Rmd",
+    "type": "r_markdown",
+    "hash": "0",
+    "contents": "",
+    "dirty": false,
+    "created": 1796380793623.0,
+    "source_on_save": false,
+    "relative_order": 1,
+    "properties": {
+        "tempName": "Untitled1",
+        "source_window_id": "",
+        "Source": "Source",
+        "cursorPosition": "109,36",
+        "scrollLine": "0",
+        "docOutlineVisible": "1",
+        "last_setup_crc32": "",
+        "docOutlineSize": "106"
+    },
+    "folds": "7|29|13|0|\n15|26|45|0|\n49|6|56|0|\n",
+    "lastKnownWriteTime": 1796768472,
+    "encoding": "UTF-8",
+    "collab_server": "",
+    "source_window": "",
+    "last_content_update": 1796770267430,
+    "read_only": false,
+    "read_only_alternatives": []
+}
